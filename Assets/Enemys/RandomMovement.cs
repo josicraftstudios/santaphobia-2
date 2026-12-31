@@ -10,7 +10,7 @@ public class RandomMovement : MonoBehaviour
     private FPControler PI;
     private Transform PT;
     private Transform T;
-    private EnemyStates State=EnemyStates.Wander;
+    public EnemyStates State=EnemyStates.Wander;
 
     [SerializeField] private LayerMask detectionMask;
     private float DetectionAngle = 80;
@@ -70,7 +70,11 @@ public class RandomMovement : MonoBehaviour
                 agent.speed = SpeedRun;
                 agent.SetDestination(PT.position);
                 Folowfor -= Time.deltaTime;
-                if (Folowfor<=0) { State = EnemyStates.Wander; }
+                if (Folowfor<=0) { State = EnemyStates.Chack; }
+                break;
+
+            case EnemyStates.Chack:
+                if (HasArrived()) { State = EnemyStates.Wander; }
                 break;
 
             
@@ -147,11 +151,12 @@ public class RandomMovement : MonoBehaviour
         return false;
     }
 
-    enum EnemyStates
+    public enum EnemyStates
     {
         Wander,
         Chace,
 
         Follow,
+        Chack,
     }
 }
