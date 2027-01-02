@@ -21,13 +21,14 @@ public class GameManeger : MonoBehaviour
     public Transform SantaSpawn;
 
     public GameObject Rudolph;
+    public GameObject Elf;
 
     private GameObject[] Entetylist;
 
     public GameObject[] BoxesUI;
 
     public Image Blackout;
-    private float BlackOutValue=1;
+    private float BlackOutValue = 1;
     public TMP_Text BlackoutText;
     private FPControler Playerinfo;
     public FlashlightLightManeger Flashlight;
@@ -37,8 +38,9 @@ public class GameManeger : MonoBehaviour
     public AudioClip StartBell;
     [SerializeField] private AudioSource chaseSource;   // immediate cut
     [SerializeField] private AudioSource normalSource;  // fades in
+    private AudioClip Normsongsave;
     [SerializeField] private AudioClip chaseSong;
-    [SerializeField] private AudioClip normalSong;
+    public AudioClip normalSong;
     [SerializeField] private float normalFadeDuration = 1.5f;
     [SerializeField] private float targetNormalVolume = 1f;
 
@@ -50,18 +52,20 @@ public class GameManeger : MonoBehaviour
     {
         Playerinfo = Player.GetComponent<FPControler>();
         Playerinfo.DisableControl = true;
-        BlackOutValue=1;
+        BlackOutValue = 1;
         Blackout.gameObject.SetActive(true);
-        string bot = "Night: "+Night.ToString();
+        string bot = "Night: " + Night.ToString();
         BlackoutText.text = bot;
 
         chaseSource.clip = chaseSong;
         chaseSource.loop = true;
         normalSource.clip = normalSong;
         normalSource.loop = true;
+        Normsongsave = normalSong;
 
         wasChase = chase;
         ApplyState(chase, instant: true);
+
     }
     void Update()
     {
@@ -69,13 +73,15 @@ public class GameManeger : MonoBehaviour
         {
             case GameStates.Open:
 
-                if (BlackOutValue >= 1)
+                normalSource.mute = true;
+                chaseSource.mute = true;
+                if (BlackOutValue >= 0.9999)
                 {
                     AS.PlayOneShot(StartBell);
                 }
                 BlackOutValue -= Time.deltaTime;
                 Blackout.canvasRenderer.SetAlpha(BlackOutValue);
-                
+
                 if (BlackOutValue <= 0)
                 {
                     GameState = GameStates.Start;
@@ -90,7 +96,7 @@ public class GameManeger : MonoBehaviour
                     GameState = GameStates.Look;
                     GameStart();
                 }
-            break;
+                break;
 
             case GameStates.Look:
                 GameObject[] taggedObjects = GameObject.FindGameObjectsWithTag("Gift");
@@ -124,7 +130,7 @@ public class GameManeger : MonoBehaviour
 
                 Playerinfo.DisableControl = true;
 
-                BlackOutValue += Time.deltaTime*.5f;
+                BlackOutValue += Time.deltaTime * .5f;
                 Blackout.canvasRenderer.SetAlpha(BlackOutValue);
                 if (BlackOutValue >= 1)
                 {
@@ -144,9 +150,9 @@ public class GameManeger : MonoBehaviour
         chase = false;
         RandomMovement[] Enemys = GameObject.FindObjectsOfType<RandomMovement>();
 
-        foreach(RandomMovement i in Enemys)
+        foreach (RandomMovement i in Enemys)
         {
-            if (i.State != RandomMovement.EnemyStates.Wander)
+            if (i.State != RandomMovement.EnemyStates.Wander && i.State!=RandomMovement.EnemyStates.Standby)
             {
                 chase = true;
             }
@@ -174,11 +180,11 @@ public class GameManeger : MonoBehaviour
 
         foreach (GameObject i in BoxesUI)
         {
-            i.active= true;
+            i.active = true;
         }
         //
         Transform PT = Player.GetComponent<Transform>();
-        PT.position=PlayerStart.position;
+        PT.position = PlayerStart.position;
         PT.rotation = new Quaternion(0, -180, 0, 0);
         FPControler PI = Player.GetComponent<FPControler>();
         PI.isRunning = false;
@@ -188,6 +194,10 @@ public class GameManeger : MonoBehaviour
         GameState = GameStates.Open;
         Playerinfo = Player.GetComponent<FPControler>();
         Playerinfo.DisableControl = true;
+        normalSong = Normsongsave;
+        normalSource.mute = true;
+        chaseSource.mute = true;
+        UpdateMusic();
 
         //Ready UI
         BlackOutValue = 1;
@@ -200,6 +210,9 @@ public class GameManeger : MonoBehaviour
     }
     private void GameStart()
     {
+        normalSource.mute = false;
+        chaseSource.mute = false;
+        UpdateMusic();
         GameObject[] taggedObjects = GameObject.FindGameObjectsWithTag("GiftPoint");
         for (int i = 0; i < 3; i++)
         {
@@ -217,19 +230,16 @@ public class GameManeger : MonoBehaviour
         }
         Flashlight.UsePower = true;
 
-        Entetylist = new GameObject[10];
+        HandhelEnemys(Night);
 
-        if (Night >= 1)
-        {
-            Entetylist[0] = Instantiate(Santa, SantaSpawn.position, Quaternion.identity) ;
-        }
-        if (Night >= 2)
-        {
-            Entetylist[1] = Instantiate(Rudolph, SantaSpawn.position+new Vector3(0,2,0), Quaternion.identity);
-        }
-        
-        
-        
+
+
+
+    }
+
+    public void UpdateMusic()
+    {
+        ApplyState(wasChase, instant: true);
     }
 
     private void ApplyState(bool isChase, bool instant)
@@ -278,13 +288,32 @@ public class GameManeger : MonoBehaviour
 
         while (elapsed < normalFadeDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.deltaTime/5;
             normalSource.volume = Mathf.Lerp(0f, targetNormalVolume, elapsed / normalFadeDuration);
             yield return null;
         }
 
         normalSource.volume = targetNormalVolume;
         fadeRoutine = null;
+    }
+
+    private void HandhelEnemys(int night) { 
+        Entetylist = new GameObject[10];
+
+
+
+        switch (night)
+        {
+            
+            case 2: Entetylist[0] = Santa; break;
+            case 3: Entetylist[0] = Santa; Entetylist[1] = Rudolph; break;
+            case 4: Entetylist[0] = Elf; Entetylist[1] = Rudolph; break;
+        }
+
+        for(int i = 0; i < Entetylist.Length; i++)
+        {
+            Entetylist[i] = Instantiate(Entetylist[i], SantaSpawn.position, Quaternion.identity);
+        }
     }
 
     public enum GameStates

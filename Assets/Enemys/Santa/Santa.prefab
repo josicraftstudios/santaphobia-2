@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: -797945221952347435}
   m_Layer: 0
   m_Name: Santa
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -221,13 +221,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RandomMovement
   agent: {fileID: 7807882702186425198}
+  State: 0
   detectionMask:
     serializedVersion: 2
     m_Bits: 1073742208
-  DetectionAngle: 70
+  SelfLight: 0
   SpeedRun: 4
   SpeedWalk: 2
   Detected: 0
+  AS: {fileID: 0}
+  chaseStart: {fileID: 0}
+  Alerat: 0
 --- !u!136 &5025214500048050886
 CapsuleCollider:
   m_ObjectHideFlags: 0

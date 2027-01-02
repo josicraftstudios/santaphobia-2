@@ -252,7 +252,7 @@ GameObject:
   - component: {fileID: 8530462004338733773}
   m_Layer: 0
   m_Name: Rudolph
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -288,6 +288,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RandomMovement
   agent: {fileID: 8530462004338733773}
+  State: 0
   detectionMask:
     serializedVersion: 2
     m_Bits: 1073742208
@@ -295,6 +296,9 @@ MonoBehaviour:
   SpeedRun: 4
   SpeedWalk: 2
   Detected: 0
+  AS: {fileID: 0}
+  chaseStart: {fileID: 0}
+  Alerat: 0
 --- !u!195 &8530462004338733773
 NavMeshAgent:
   m_ObjectHideFlags: 0

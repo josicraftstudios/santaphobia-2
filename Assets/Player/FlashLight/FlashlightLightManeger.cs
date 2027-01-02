@@ -18,8 +18,17 @@ public class FlashlightLightManeger : MonoBehaviour
     private float Timer;
     public float on=1;
 
+    public AudioClip PowerlessMusic;
+    public GameManeger GM;
+
     private void Update()
     {
+
+        if (Power <= 0 && GM.normalSong != PowerlessMusic)
+        {
+            GM.normalSong = PowerlessMusic;
+            GM.UpdateMusic();
+        }
 
         light=GetComponentInChildren<Light>();
         if ( on>0 && Power > 0 )

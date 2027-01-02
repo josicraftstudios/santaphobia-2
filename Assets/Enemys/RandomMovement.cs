@@ -22,6 +22,10 @@ public class RandomMovement : MonoBehaviour
     private float viewDistance;
     private float autoChace;
     private float Folowfor;
+    public AudioSource AS;
+    public AudioClip chaseStart;
+
+    public bool Alerat = false;
 
     void Awake()
     {
@@ -37,6 +41,7 @@ public class RandomMovement : MonoBehaviour
 
     void Start()
     {
+        if(State!=EnemyStates.Standby)
         PickNewDestination();
     }
 
@@ -46,7 +51,7 @@ public class RandomMovement : MonoBehaviour
         if (Player == null) return;
 
         SetPlayerDetection();
-        if (HasLineOfSight())
+        if (State!=EnemyStates.Chace && HasLineOfSight())
         {
             StartChace();
         }
@@ -127,6 +132,17 @@ public class RandomMovement : MonoBehaviour
         return true;
     }
     public void StartChace(){
+        if (Alerat)
+        {
+            RandomMovement[] Enemys = GameObject.FindObjectsOfType<RandomMovement>();
+
+            foreach (RandomMovement i in Enemys)
+            {
+                i.State = RandomMovement.EnemyStates.Chace;
+            }
+        }
+        AS.PlayOneShot(chaseStart);
+
         State=EnemyStates.Chace;
     }   
 
@@ -158,5 +174,7 @@ public class RandomMovement : MonoBehaviour
 
         Follow,
         Chack,
+
+        Standby,
     }
 }

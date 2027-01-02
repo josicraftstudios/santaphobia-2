@@ -8,6 +8,7 @@ TagManager:
   - Gift
   - GiftPoint
   - Bed
+  - Enemy
   layers:
   - Default
   - TransparentFX
